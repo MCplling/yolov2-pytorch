@@ -1,0 +1,22 @@
+# 训练产物（权重 checkpoint，每个约 268MB，勿上传）
+trained_models/
+*.pth.tar
+
+# 训练日志
+train.log
+
+# 预训练权重二进制（已转换为 darknet19_448.conv.23.npz，无需上传原始二进制）
+darknet19_448.conv.23
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# IDE
+.idea/
+.vscode/
+
+# 系统文件
+.DS_Store
+Thumbs.db
