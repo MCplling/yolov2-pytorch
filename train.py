@@ -225,10 +225,10 @@ def train(train_loader, model, anchor_scales, epochs, opt):
                 prob_mask = (prob_mask == 1)
                 target_class = target_class[prob_mask].view(-1).long()
                 prob_mask = prob_mask.view(-1, 1).repeat(1, args.num_classes).cuda()
-                prob_pred = prob_pred[prob_mask].view(-1, args.num_classes)
                 nProposals = torch.sum(iou_pred > 0.25)
 
             with torch.enable_grad():
+                prob_pred = prob_pred[prob_mask].view(-1, args.num_classes)
                 x_loss = criterion(x_pred*bbox_mask, tx*bbox_mask) / 2.0
                 y_loss = criterion(y_pred*bbox_mask, ty*bbox_mask) / 2.0
                 w_loss = criterion(w_pred*bbox_mask, tw*bbox_mask) / 2.0
@@ -237,6 +237,7 @@ def train(train_loader, model, anchor_scales, epochs, opt):
                 iou_loss = criterion(iou_pred*iou_mask, target_iou*iou_mask) / 2.0
                 loss = x_loss + y_loss + w_loss + h_loss + prob_loss + iou_loss
             loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=10.0)
             opt.step()
             seen += args.batch_size
 
@@ -280,8 +281,8 @@ def main():
     if args.pretrained_model:
         net.load_from_npz(args.pretrained_model, num_conv=18)
     optimizer = optim.SGD(net.parameters(),
-                          lr=args.lr/args.batch_size,
-                          weight_decay=args.weight_decay*args.batch_size)
+                          lr=args.lr,
+                          weight_decay=args.weight_decay)
 
     if args.resume:
         if os.path.isfile(args.resume):
